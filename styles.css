@@ -904,9 +904,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 /* Dashboard Split Grid */
 .dashboard-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(360px, 0.95fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(350px, 0.95fr);
   gap: 14px;
   align-items: start;
+}
+
+.dashboard-split > .panel-card .table-wrap {
+  max-height: calc(100vh - 250px);
+  overflow-y: auto;
+}
+
+.dashboard-split > .panel-card .data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
 }
 
 /* Card Shell */
@@ -1477,9 +1488,12 @@ table.data-table {
 }
 
 /* Responsive */
-@media (max-width: 1220px) {
+@media (max-width: 980px) {
   .dashboard-split {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-split > .panel-card .table-wrap {
+    max-height: 46vh;
   }
   .detail-sticky {
     position: static;
