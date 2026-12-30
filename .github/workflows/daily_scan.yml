@@ -1,0 +1,35 @@
+name: Daily HK Stock Scan & Backtest
+
+on:
+  schedule:
+    # 每個星期一至五 香港時間 16:35 (UTC 08:35) 自動更新
+    - cron: '35 8 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Yahoo Finance scan & 1Y backtest
+        run: |
+          python fetch_yahoo.py --mode smallcap
+          python backtest_yahoo.py
+
+      - name: Commit updated data files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/latest_signals.json data/latest_signals.js data/daily_brief.txt data/backtest_results.json data/backtest_results.js
+          git diff --cached --quiet || git commit -m "chore: auto-update HK stock signals"
+          git push
