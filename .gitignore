@@ -1,0 +1,6 @@
+# 保護私人設定檔，切勿上載至公開 GitHub！
+config.json
+data/monitor_alert_state.json
+__pycache__/
+*.pyc
+.DS_Store
