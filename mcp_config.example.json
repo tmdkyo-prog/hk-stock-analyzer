@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "hk-stock-analyzer": {
+      "command": "C:\\Users\\User\\AppData\\Local\\Python\\bin\\python.exe",
+      "args": [
+        "D:\\AI\\hk-stock-analyzer\\mcp_server.py"
+      ]
+    }
+  }
+}
