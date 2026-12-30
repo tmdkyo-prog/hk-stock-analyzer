@@ -498,6 +498,10 @@ function renderTable() {
       state.selectedCode = row.dataset.code;
       renderTable();
       renderDetail();
+      if (window.innerWidth <= 980) {
+        const dp = document.getElementById("detailPanel");
+        if (dp) dp.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
     row.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -505,6 +509,10 @@ function renderTable() {
         state.selectedCode = row.dataset.code;
         renderTable();
         renderDetail();
+        if (window.innerWidth <= 980) {
+          const dp = document.getElementById("detailPanel");
+          if (dp) dp.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       }
     });
   });
@@ -549,14 +557,18 @@ function buildCandlestickSVG(stock, candles) {
     <rect x="${padL}" y="${Math.min(entryTopY, entryBotY).toFixed(1)}" width="${plotW}" height="${Math.max(4, Math.abs(entryBotY - entryTopY)).toFixed(1)}" fill="rgba(56,189,248,0.12)" />
   `;
 
-  // Target & Stop Loss dashed reference lines
+  // Target & Stop Loss dashed reference lines with readable pill labels
   const targetY = y(stock.target);
   const stopY = y(stock.stopLoss);
+  const tLabelY = Math.max(12, targetY - 4);
+  const sLabelY = Math.min(padT + plotH - 3, stopY + 12);
   const refLinesSvg = `
     <line x1="${padL}" y1="${targetY.toFixed(1)}" x2="${w - padR}" y2="${targetY.toFixed(1)}" stroke="var(--market-up)" stroke-width="1.2" stroke-dasharray="4 3" />
-    <text x="${padL + 4}" y="${Math.max(12, targetY - 4).toFixed(1)}" fill="var(--market-up)" font-size="9.5" font-family="Fira Code, monospace">目標 ${stock.target.toFixed(1)}</text>
+    <rect x="${padL + 2}" y="${(tLabelY - 9).toFixed(1)}" width="62" height="12" rx="3" fill="rgba(7,11,25,0.88)" />
+    <text x="${padL + 5}" y="${tLabelY.toFixed(1)}" fill="var(--market-up)" font-size="9.5" font-family="Fira Code, monospace">目標 ${stock.target.toFixed(1)}</text>
     <line x1="${padL}" y1="${stopY.toFixed(1)}" x2="${w - padR}" y2="${stopY.toFixed(1)}" stroke="var(--market-down)" stroke-width="1.2" stroke-dasharray="4 3" />
-    <text x="${padL + 4}" y="${Math.min(padT + plotH - 3, stopY + 11).toFixed(1)}" fill="var(--market-down)" font-size="9.5" font-family="Fira Code, monospace">止蝕 ${stock.stopLoss.toFixed(1)}</text>
+    <rect x="${padL + 2}" y="${(sLabelY - 9).toFixed(1)}" width="62" height="12" rx="3" fill="rgba(7,11,25,0.88)" />
+    <text x="${padL + 5}" y="${sLabelY.toFixed(1)}" fill="var(--market-down)" font-size="9.5" font-family="Fira Code, monospace">止蝕 ${stock.stopLoss.toFixed(1)}</text>
   `;
 
   // Candles & Volume (Accessible: bullish = hollow body with thick stroke, bearish = filled body)
@@ -1879,6 +1891,30 @@ function initEvents() {
   if (modalBackdrop) {
     modalBackdrop.addEventListener("click", (e) => {
       if (e.target === modalBackdrop) closeBuySignalsModal();
+    });
+  }
+
+  // 僅於本機一體化 App (localhost:8787) 顯示「更新數據」按鈕
+  const refreshBtn = document.getElementById("refreshScanBtn");
+  if (refreshBtn && window.location && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+    refreshBtn.hidden = false;
+    refreshBtn.addEventListener("click", async () => {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "掃描中…";
+      try {
+        const resp = await fetch("/api/refresh", { method: "POST" });
+        const data = await resp.json();
+        if (data && data.ok) {
+          refreshBtn.textContent = "已更新！";
+          setTimeout(() => window.location.reload(), 600);
+          return;
+        }
+        refreshBtn.textContent = "重試更新";
+      } catch {
+        refreshBtn.textContent = "更新失敗";
+      } finally {
+        refreshBtn.disabled = false;
+      }
     });
   }
 
