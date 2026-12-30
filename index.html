@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-color-mode="intl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSI Pulse AI — 港股智能買賣訊號平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Backdrop (mobile) -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="主導覽">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">HSI Pulse AI</div>
+          <div class="brand-sub">港股量化買賣訊號</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>總覽儀表板</span>
+        </button>
+
+        <button class="nav-btn" data-view="positions" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span>模擬戶口交易</span>
+          <span id="navPosBadge" class="nav-badge mono" style="display:none;">0</span>
+        </button>
+
+        <button class="nav-btn" data-view="breakeven" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v10"></path>
+            <path d="M9.5 9.5C9.5 8.4 10.6 7.5 12 7.5s2.5.9 2.5 2-1.1 1.8-2.5 2.1-2.5.9-2.5 2.1 1.1 2 2.5 2 2.5-.9 2.5-2"></path>
+          </svg>
+          <span>訂閱回本追蹤</span>
+        </button>
+
+        <button class="nav-btn" data-view="backtest" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <path d="m7 14 4-4 4 3 5-6"></path>
+          </svg>
+          <span>策略回測對比</span>
+        </button>
+
+        <button class="nav-btn" data-view="architecture" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="6" rx="1"></rect>
+            <rect x="3" y="14" width="18" height="6" rx="1"></rect>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            <line x1="7" y1="17" x2="7.01" y2="17"></line>
+          </svg>
+          <span>系統架構藍圖</span>
+        </button>
+      </nav>
+
+      <div id="sidebarGoalCard" class="sidebar-goal-card clickable-card" role="button" tabindex="0" aria-label="查看年費回本追蹤明細">
+        <div class="sidebar-goal-label">
+          <span>年費回本進度</span>
+          <span id="sidebarGoalPct" class="mono">0.0%</span>
+        </div>
+        <div id="sidebarGoalText" class="sidebar-goal-value">HK$0 / 2,400</div>
+        <div class="progress-track">
+          <div id="sidebarGoalBar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+        <div id="sidebarGoalNote" class="sidebar-goal-note">
+          扣除印花稅與交易費用後之累積淨利（點擊查看明細）。
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuBtn" class="menu-btn" type="button" aria-label="開啟選單">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="18" x2="20" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+            <input id="searchInput" class="search-input" type="search" placeholder="搜尋港股代號或名稱（例如 0700、騰訊、9988）" aria-label="搜尋港股">
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="topbarCashBtn" class="cash-pill clickable-card" type="button" title="點擊前往模擬證券戶口">
+            <span>可用現金</span>
+            <strong id="topbarCashVal" class="mono accent-text">HK$2,000.00</strong>
+          </button>
+
+          <button id="cloudSyncBtn" class="sync-pill clickable-card" type="button" title="設定 Supabase 雲端同步（手機 + 電腦）">
+            <span id="cloudSyncDot" class="sync-dot offline"></span>
+            <span id="cloudSyncLabel">雲端同步</span>
+          </button>
+
+          <span id="dataSourcePill" class="demo-pill" title="如尚未執行 fetch_yahoo.py，將顯示靜態模擬行情數據">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span id="dataSourceText">模擬示範數據 (Demo)</span>
+          </span>
+
+          <button id="colorToggleBtn" class="color-toggle-btn" type="button" aria-label="切換漲跌顏色習慣">
+            <span class="dot-pair" aria-hidden="true">
+              <span class="dot up"></span>
+              <span class="dot down"></span>
+            </span>
+            <span id="colorToggleLabel">綠升紅跌</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-panel active">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">港股智能選股與買賣時機雷達</h1>
+              <p class="page-subtitle">結合技術趨勢、南向北水資金、估值及股息安全墊，自動計算每手入場費與扣費後預期淨回報。</p>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span id="kpiHsiLabel">恒生指數（模擬）</span>
+                <span class="mono" style="font-size:11px;">^HSI</span>
+              </div>
+              <div id="kpiHsiVal" class="kpi-val">20,842.6</div>
+              <div class="kpi-foot">
+                <span id="kpiHsiChange" class="up-text mono">▲ +255.2 (+1.24%)</span>
+                <svg id="kpiHsiSpark" width="64" height="18" viewBox="0 0 64 18" aria-hidden="true">
+                  <polyline fill="none" stroke="var(--market-up)" stroke-width="1.8" points="0,15 10,12 20,13 30,9 42,10 52,5 64,2"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <div id="kpiBuyCard" class="kpi-card clickable-card" role="button" tabindex="0" aria-label="查看今日可執行買入訊號明細">
+              <div class="kpi-head">
+                <span>今日可執行買入訊號</span>
+                <span class="accent-text mono">查看明細 →</span>
+              </div>
+              <div id="kpiBuyCount" class="kpi-val">4 隻</div>
+              <div id="kpiBuySub" class="kpi-foot">
+                <span>強力買入 2 ｜ 分注買入 2</span>
+              </div>
+            </div>
+
+            <div id="kpiFeeCard" class="kpi-card clickable-card" role="button" tabindex="0" aria-label="查看年費回本追蹤明細">
+              <div class="kpi-head">
+                <span>年費回本目標追蹤</span>
+                <span id="kpiFeeRate" class="mono accent-text">0.0% →</span>
+              </div>
+              <div id="kpiFeeProgress" class="kpi-val">HK$0</div>
+              <div class="kpi-foot">
+                <span id="kpiFeeTarget">目標年費：HK$2,400</span>
+                <span class="mono">差額 HK$2,400</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span id="kpiFourthLabel">南向北水淨流入（模擬）</span>
+                <span id="kpiFourthTag" class="mono" style="font-size:11px;">港股通</span>
+              </div>
+              <div id="kpiFourthVal" class="kpi-val up-text">+42.8 億</div>
+              <div class="kpi-foot">
+                <span id="kpiFourthSub1">策略模擬勝率：58.4%</span>
+                <span id="kpiFourthSub2" class="mono">R:R 1:2.35</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="filter-bar">
+            <div class="chip-group" role="group" aria-label="訊號篩選">
+              <button class="chip active" data-filter="all" type="button">全部股份 (8)</button>
+              <button class="chip" data-filter="affordable" type="button">本金買得起</button>
+              <button class="chip" data-filter="strong_buy" type="button">強力買入</button>
+              <button class="chip" data-filter="buy" type="button">分注買入</button>
+              <button class="chip" data-filter="hold" type="button">持有觀望</button>
+              <button class="chip" data-filter="trim" type="button">減持止賺</button>
+            </div>
+
+            <div class="capital-inline">
+              <label for="quickCapital">本金 HK$</label>
+              <input id="quickCapital" class="inline-input" type="number" min="500" step="500" value="2000">
+              <label for="quickRisk">單筆風險 %</label>
+              <input id="quickRisk" class="inline-input" style="width:72px;" type="number" min="0.5" max="10" step="0.5" value="2">
+            </div>
+          </div>
+
+          <!-- Table + Detail Split -->
+          <div class="dashboard-split">
+            <!-- Left: Stock Signal Table -->
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">自動掃描觀察池（點擊股份查看 K 線與買賣計劃）</h2>
+                <span id="tableCount" class="mono" style="font-size:11px; color:var(--color-muted-foreground);">8 隻港股</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>股份 / 行業</th>
+                      <th class="num">
+                        <button class="sort-btn" data-sort="price" type="button">現價 / 漲跌 ↕</button>
+                      </th>
+                      <th class="num">
+                        <button class="sort-btn" data-sort="lotCost" type="button">每手入場 ↕</button>
+                      </th>
+                      <th class="num">
+                        <button class="sort-btn" data-sort="score" type="button">AI 評分 ↕</button>
+                      </th>
+                      <th>買賣訊號</th>
+                      <th class="num">買入區間</th>
+                      <th class="num">目標 / 止蝕</th>
+                      <th class="num">
+                        <button class="sort-btn" data-sort="netReturnPct" type="button">淨回報 ↕</button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="stockTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right: Sticky Detail Panel -->
+            <div class="panel-card detail-sticky" id="detailPanel" aria-live="polite">
+              <div class="panel-body" id="detailContent">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 1B: SIMULATED BROKERAGE ACCOUNT (PAPER TRADING) -->
+        <section id="view-positions" class="view-panel">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">模擬證券戶口（真實下單流程 · 帳本自動連動年費目標）</h1>
+              <p class="page-subtitle">支援入金/出金、整手買入/賣出、市價/限價單、真實港股印花稅與徵費扣款、持倉均價及成交紀錄，全部儲存於本機瀏覽器。</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="acctDepositBtn" class="btn-quick-add" type="button">＋ 入金</button>
+              <button id="acctWithdrawBtn" class="chip" style="height:28px; font-size:11px;" type="button">－ 出金</button>
+              <button id="acctResetBtn" class="btn-danger-sm" style="height:28px;" type="button">重置戶口</button>
+            </div>
+          </div>
+
+          <!-- Broker Account Summary Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-head"><span>總資產 (Equity)</span><span class="mono">HKD</span></div>
+              <div id="acctEquity" class="kpi-val">HK$2,000</div>
+              <div class="kpi-foot"><span id="acctCashSub" class="mono">可用現金 HK$2,000</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>持倉總市值</span><span id="acctPosCount" class="mono">0 隻</span></div>
+              <div id="acctMarketVal" class="kpi-val">HK$0</div>
+              <div class="kpi-foot"><span id="acctAllocPct" class="mono">倉位佔比 0.0%</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>已實現淨盈虧</span><span class="accent-text mono">REALIZED</span></div>
+              <div id="acctRealizedPnl" class="kpi-val">HK$0</div>
+              <div class="kpi-foot"><span id="acctUnrealizedSub" class="mono">未實現 HK$0</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-head"><span>累計總交易費用</span><span class="warn-text mono">FEES</span></div>
+              <div id="acctTotalFees" class="kpi-val warn-text">HK$0</div>
+              <div class="kpi-foot"><span id="acctAlertSub">賣出提醒：0 隻</span></div>
+            </div>
+          </div>
+
+          <!-- Order Ticket + Live Holdings Split -->
+          <div class="broker-split">
+            <!-- Left: Order Ticket -->
+            <div class="panel-card">
+              <div class="panel-head" style="padding:10px 14px;">
+                <div class="side-tabs" role="tablist" aria-label="買賣方向">
+                  <button id="sideBuyBtn" class="side-tab buy active" type="button" data-side="buy">買入 (Buy)</button>
+                  <button id="sideSellBtn" class="side-tab sell" type="button" data-side="sell">賣出 (Sell)</button>
+                </div>
+                <span class="mono" style="font-size:11px; color:var(--color-muted-foreground);">T+0 模擬即時交收</span>
+              </div>
+              <div class="panel-body">
+                <form id="orderForm" class="form-grid" novalidate>
+                  <div class="buying-power-bar">
+                    <div>
+                      <div class="bp-label">可動用現金 (Buying Power)</div>
+                      <div id="ordAvailCash" class="bp-val mono">HK$2,000.00</div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div class="bp-label">目前總資產</div>
+                      <div id="ordTotalEquity" class="mono" style="font-size:13px; color:var(--color-muted-foreground);">HK$2,000.00</div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ordCode">
+                      <span>股票代號</span>
+                      <span id="ordLotHint" class="mono" style="color:var(--color-muted-foreground);">—</span>
+                    </label>
+                    <select id="ordCode" class="pos-select" required></select>
+                  </div>
+
+                  <div class="order-type-row">
+                    <div class="field">
+                      <label for="ordType"><span>訂單類型</span></label>
+                      <select id="ordType" class="pos-select">
+                        <option value="market">市價（最新收市價）</option>
+                        <option value="limit">限價（自訂價格）</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="ordPrice"><span>成交價格 (HK$)</span></label>
+                      <input id="ordPrice" type="number" step="0.001" min="0.001" required>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="ordLots">
+                      <span>數量（整手數）</span>
+                      <span id="ordSharesHint" class="mono accent-text">0 股</span>
+                    </label>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                      <input id="ordLots" type="number" step="1" min="1" value="1" required style="flex:1;">
+                      <button id="ordOneLotBtn" class="chip" type="button" style="height:36px;">1手</button>
+                      <button id="ordMaxLotBtn" class="chip" type="button" style="height:36px;">全倉上限</button>
+                    </div>
+                  </div>
+
+                  <div id="ordProtectRow" class="order-type-row">
+                    <div class="field">
+                      <label for="ordTarget"><span>預設止賺價 (選填)</span></label>
+                      <input id="ordTarget" type="number" step="0.001" min="0.001" placeholder="留空跟系統">
+                    </div>
+                    <div class="field">
+                      <label for="ordStop"><span>預設止蝕價 (選填)</span></label>
+                      <input id="ordStop" type="number" step="0.001" min="0.001" placeholder="留空跟系統">
+                    </div>
+                  </div>
+
+                  <div class="fee-list" style="margin-top:4px;">
+                    <div class="fee-row"><span>股票成交金額</span><strong id="prevPrincipal">HK$0</strong></div>
+                    <div class="fee-row"><span>香港印花稅（0.1% 單邊）</span><strong id="prevStamp">HK$0</strong></div>
+                    <div class="fee-row"><span>證監會 / 會財局 / 港交所徵費</span><strong id="prevLevies">HK$0</strong></div>
+                    <div class="fee-row"><span id="prevCommLabel">經紀佣金 (0.03%)</span><strong id="prevComm">HK$0</strong></div>
+                    <div class="fee-row" style="border-top:1px dashed var(--color-border); padding-top:6px; margin-top:2px;">
+                      <span id="prevTotalLabel" style="color:var(--color-foreground); font-weight:600;">預計總扣款</span>
+                      <strong id="prevTotal" class="accent-text" style="font-size:14px;">HK$0</strong>
+                    </div>
+                    <div class="fee-row">
+                      <span style="color:var(--color-muted-foreground);">成交後預計剩餘現金</span>
+                      <strong id="prevCashAfter" class="mono">HK$2,000.00</strong>
+                    </div>
+                  </div>
+
+                  <div id="ordError" class="order-error" role="alert" hidden></div>
+                  <div id="ordFeedback" class="order-ok" role="status" hidden></div>
+
+                  <button id="ordSubmitBtn" type="submit" class="btn-order-buy">確認買入下單</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Right: Holdings & Ledger Tabs -->
+            <div class="panel-card">
+              <div class="panel-head" style="padding:10px 14px;">
+                <div class="chip-group">
+                  <button id="tabHoldingsBtn" class="chip active" type="button" style="height:28px;">目前持倉 (<span id="holdTabCount">0</span>)</button>
+                  <button id="tabLedgerBtn" class="chip" type="button" style="height:28px;">成交／資金紀錄 (<span id="ledgerTabCount">0</span>)</button>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <button id="exportHoldingsBtn" class="btn-quick-add" type="button" title="下載 holdings.json 放入 data/ 資料夾，供 monitor_holdings.py 持續監測">匯出監測清單</button>
+                  <span class="mono" style="font-size:11px; color:var(--color-muted-foreground);">已實現淨利自動連動年費目標</span>
+                </div>
+              </div>
+
+              <div id="holdingsPane" class="table-wrap">
+                <table class="data-table" style="min-width:640px;">
+                  <thead>
+                    <tr>
+                      <th>股份</th>
+                      <th class="num">手數 / 股數</th>
+                      <th class="num">成本 / 現價</th>
+                      <th class="num">止賺 / 止蝕</th>
+                      <th class="num">未實現淨盈虧</th>
+                      <th>提醒</th>
+                      <th class="num">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="positionsTableBody"></tbody>
+                </table>
+              </div>
+
+              <div id="ledgerPane" class="table-wrap" hidden>
+                <table class="data-table" style="min-width:640px;">
+                  <thead>
+                    <tr>
+                      <th>時間</th>
+                      <th>動作</th>
+                      <th>股份 / 備註</th>
+                      <th class="num">價錢 × 股數</th>
+                      <th class="num">稅費</th>
+                      <th class="num">現金變動</th>
+                      <th class="num">已實現盈虧</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ledgerTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: SUBSCRIPTION BREAKEVEN TRACKER -->
+        <section id="view-breakeven" class="view-panel">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">年費回本追蹤器（計入真實港股交易成本）</h1>
+              <p class="page-subtitle">香港股市雙邊印花稅及各項徵費會蠶食短線利潤。輸入本金與年費，反推所需勝率與交易目標。</p>
+            </div>
+          </div>
+
+          <div class="calc-layout">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">回本參數設定</h2>
+              </div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="beSubFee">
+                      <span>目標 1 年訂閱費（HK$）</span>
+                      <span class="mono accent-text" id="beSubFeeHint">HK$200 / 月</span>
+                    </label>
+                    <input id="beSubFee" type="number" min="200" step="100" value="2400">
+                  </div>
+
+                  <div class="field">
+                    <label for="beCapital">
+                      <span>投資本金（HK$）</span>
+                      <span class="mono" id="beCapitalHint">細本金可優先睇低每手入場費股</span>
+                    </label>
+                    <input id="beCapital" type="number" min="500" step="500" value="2000">
+                  </div>
+
+                  <div class="field">
+                    <label for="beEarned">
+                      <span>今年已實現淨利（HK$）</span>
+                      <span class="mono" id="beEarnedPct">0.0%</span>
+                    </label>
+                    <input id="beEarned" type="number" min="0" step="100" value="0">
+                  </div>
+
+                  <div class="field">
+                    <label for="beTrades">
+                      <span>預計全年來回交易次數</span>
+                      <span class="mono" id="beTradesVal">12 次</span>
+                    </label>
+                    <input id="beTrades" type="range" min="4" max="60" step="2" value="12">
+                  </div>
+
+                  <div class="field">
+                    <label for="beCommPct">
+                      <span>單邊經紀佣金率（%）</span>
+                      <span class="mono" id="beCommHint">0.03%（低佣券商常見）</span>
+                    </label>
+                    <input id="beCommPct" type="number" min="0" max="0.5" step="0.01" value="0.03">
+                  </div>
+                </div>
+
+                <div class="fee-list">
+                  <div class="fee-row"><span>香港股票印花稅（雙邊合計）</span><strong>0.20%</strong></div>
+                  <div class="fee-row"><span>SFC 證監會 + AFRC 交易徵費（雙邊）</span><strong>0.0057%</strong></div>
+                  <div class="fee-row"><span>港交所交易費（雙邊）</span><strong>0.0113%</strong></div>
+                  <div class="fee-row"><span>單次來回估計總摩擦成本（含佣金）</span><strong id="beRoundTripCost">0.277%</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">回本試算結果</h2>
+              </div>
+              <div class="panel-body">
+                <div class="breakeven-hero">
+                  <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;">
+                    <div>
+                      <div style="font-size:12px; color:var(--color-muted-foreground);">要賺夠 1 年訂閱費，本金全年需達到的稅後淨回報率</div>
+                      <div id="beRequiredNetPct" class="kpi-val accent-text" style="font-size:32px; margin-top:4px;">2.40%</div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div style="font-size:12px; color:var(--color-muted-foreground);">計及摩擦成本後，毛回報需達</div>
+                      <div id="beRequiredGrossPct" class="mono" style="font-size:20px; font-weight:700;">3.51%</div>
+                    </div>
+                  </div>
+
+                  <div style="margin-top:16px;">
+                    <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+                      <span>已實現回本進度</span>
+                      <span id="beProgressLabel" class="mono">HK$0 / HK$2,400 (0.0%)</span>
+                    </div>
+                    <div class="progress-track" style="height:10px;">
+                      <div id="beProgressBar" class="progress-fill" style="width:0%;"></div>
+                    </div>
+                  </div>
+
+                  <div class="breakeven-kpi-row">
+                    <div class="sizing-stat">
+                      <div class="sizing-stat-label">全年估計交易費用</div>
+                      <div id="beAnnualFees" class="sizing-stat-val warn-text">HK$1,108</div>
+                    </div>
+                    <div class="sizing-stat">
+                      <div class="sizing-stat-label">每次平均目標淨賺</div>
+                      <div id="beAvgTradeNeed" class="sizing-stat-val">HK$200</div>
+                    </div>
+                    <div class="sizing-stat">
+                      <div class="sizing-stat-label">本金越少越難回本</div>
+                      <div id="beDifficulty" class="sizing-stat-val up-text">合理可行</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="thesis-box" style="margin-top:14px;">
+                  <strong>平台核心設計原則（點解唔做超高頻短炒）：</strong><br>
+                  港股單次買賣印花稅已佔 0.20%，若每日短炒 2–3 次，一年交易成本輕易吞噬超過 15% 本金。因此 HSI Pulse AI 專注<strong>波段趨勢（持倉 1–6 週）</strong>與<strong>明確盈虧比（≥ 1:2）</strong>，並強制把印花稅與手續費扣除後才發出買入訊號。
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: BACKTEST COMPARISON -->
+        <section id="view-backtest" class="view-panel">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">三大港股量化策略模擬回測（扣費後）</h1>
+              <p class="page-subtitle">點擊策略卡片切換對比過去 12 個月模擬淨值曲線 vs 恒生指數基準（Demo 模擬數據）。</p>
+            </div>
+          </div>
+
+          <div class="strategy-grid" id="strategyCards"></div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2 class="panel-title" id="btChartTitle">淨值曲線對比（初始資金 HK$100,000）</h2>
+              <div class="legend-row">
+                <span class="legend-item"><span class="swatch" style="background:#22C55E;"></span>選定策略（實線）</span>
+                <span class="legend-item"><span class="swatch" style="background:#94A3B8;"></span>恒生指數基準（虛線）</span>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="equityChartWrap" class="chart-box" style="padding:12px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SYSTEM ARCHITECTURE BLUEPRINT -->
+        <section id="view-architecture" class="view-panel">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">由原型升級至實盤自動分析平台：系統架構藍圖</h1>
+              <p class="page-subtitle">專為港股市場規則（T+2、每手股數、印花稅、港股通北水資金、中午休市時段）設計的 4 層工程方案。</p>
+            </div>
+          </div>
+
+          <div class="arch-grid">
+            <div class="arch-card">
+              <span class="arch-step">LAYER 01 · DATA</span>
+              <h3>港股數據接入層</h3>
+              <ul>
+                <li><strong>行情 K 線：</strong>Futu OpenD / 長橋 API / Yahoo Finance（補歷史）</li>
+                <li><strong>港股通北水：</strong>HKEX 每日南向資金流向與十大活躍成交</li>
+                <li><strong>基本面與派息：</strong>業績公告、PE/PB 分位、股息率、回購紀錄</li>
+                <li><strong>數據校驗：</strong>處理除權除息、拆股及港股 12:00–13:00 午休缺口</li>
+              </ul>
+            </div>
+
+            <div class="arch-card">
+              <span class="arch-step">LAYER 02 · ENGINE</span>
+              <h3>多因子自動評分引擎</h3>
+              <ul>
+                <li><strong>技術趨勢 (35%)：</strong>MA20/50/200 排列、ATR 波動率、突破成交量</li>
+                <li><strong>北水資金 (25%)：</strong>連續 5 日淨買入比例、機構大單異動</li>
+                <li><strong>估值與股息 (20%)：</strong>相對 5 年歷史估值分位、現金流與派息穩定性</li>
+                <li><strong>風險過濾 (20%)：</strong>剔除仙股、低流動性及業績發布前 3 日高波動股份</li>
+              </ul>
+            </div>
+
+            <div class="arch-card">
+              <span class="arch-step">LAYER 03 · TIMING</span>
+              <h3>買賣時機與風控層</h3>
+              <ul>
+                <li><strong>幾時買：</strong>回踩 MA20 / 突破盤整區，且扣稅費後盈虧比 ≥ 1:2</li>
+                <li><strong>幾時賣：</strong>觸及目標價分批止賺、跌穿移動止蝕線（Trailing Stop）</li>
+                <li><strong>倉位管理：</strong>根據用戶設定單筆最大風險（如 2%），自動換算「整手股數」</li>
+                <li><strong>防過度交易：</strong>冷卻期機制，避免印花稅蠶食利潤</li>
+              </ul>
+            </div>
+
+            <div class="arch-card">
+              <span class="arch-step">LAYER 04 · DELIVERY</span>
+              <h3>提醒與合規層</h3>
+              <ul>
+                <li><strong>自動推送：</strong>收市後（16:30）與開市前（09:10）推送 Telegram / Email 簡報</li>
+                <li><strong>盤中告警：</strong>價格進入買入區間或觸及止蝕線時即時通知</li>
+                <li><strong>回測審計：</strong>記錄每一次歷史訊號，嚴禁「偷睇未來數據」</li>
+                <li><strong>合規邊界：</strong>僅作數據分析與研究輔助，不作自動下單或保本承諾</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="roadmap-grid">
+            <div class="panel-card">
+              <div class="panel-head"><h2 class="panel-title">Phase 1 · MVP（第 1–2 週）</h2></div>
+              <div class="panel-body" style="font-size:13px; color:#CBD5E1;">
+                接駁恒指成分股 + 盈富基金（約 80 隻高流動性港股），完成每日收市自動抓取、指標計算、扣費後訊號評分及 Telegram 每日名單推送。
+              </div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head"><h2 class="panel-title">Phase 2 · 量化驗證（第 3–6 週）</h2></div>
+              <div class="panel-body" style="font-size:13px; color:#CBD5E1;">
+                建立 Walk-Forward 樣本外回測系統，加入港股通北水資金因子與模擬盤（Paper Trading），實測連續 1–3 個月是否能穩定覆蓋訂閱成本。
+              </div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head"><h2 class="panel-title">Phase 3 · 個人化進階（第 2–3 個月）</h2></div>
+              <div class="panel-body" style="font-size:13px; color:#CBD5E1;">
+                加入持倉監控（自動偵測何時應減持/移動止蝕）、財報情緒分析（LLM 摘要公告要點），以及收息股與增長股雙組合配置。
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="disclaimer">
+        <strong>重要風險聲明：</strong>本頁面所有港股價格、K 線走勢、AI 評分、北水資金及回測數據均為<strong>靜態模擬示範資料（Demo Data）</strong>，僅作平台介面與系統架構設計展示。股票投資涉及風險，任何量化模型或 AI 工具均<strong>不能保證盈利或保證賺回訂閱費用</strong>，過往表現不代表未來回報。本平台內容不構成任何投資要約、招攬或《證券及期貨條例》第 4 類受規管活動之專業投資意見；作出交易決定前請自行評估風險或諮詢持牌投資顧問。
+      </footer>
+    </div>
+  </div>
+
+  <!-- 可執行買入訊號明細 Modal -->
+  <div id="buyModalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="buyModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="buyModalTitle" style="margin:0; font-size:16px; font-weight:700;">今日可執行買入訊號明細</h2>
+          <p id="buyModalSub" style="margin:3px 0 0; font-size:12px; color:var(--color-muted-foreground);">已自動標示每手入場費是否符合你目前設定嘅本金。</p>
+        </div>
+        <button id="buyModalClose" class="modal-close-btn" type="button" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-wrap">
+          <table class="data-table" style="min-width:620px;">
+            <thead>
+              <tr>
+                <th>股份</th>
+                <th class="num">現價</th>
+                <th class="num">每手入場費</th>
+                <th>訊號 / 評分</th>
+                <th class="num">買入區間</th>
+                <th class="num">目標 / 止蝕</th>
+                <th class="num">扣費淨回報</th>
+                <th class="num">查看</th>
+              </tr>
+            </thead>
+            <tbody id="buyModalBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 雲端同步 (Supabase) & 備份 Modal -->
+  <div id="syncModalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal-dialog" style="width:min(540px, 100%);" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="syncModalTitle" style="margin:0; font-size:16px; font-weight:700;">Supabase 雲端同步（手機 ⇄ 電腦）</h2>
+          <p style="margin:3px 0 0; font-size:12px; color:var(--color-muted-foreground);">設定只儲存在你自己瀏覽器，唔會寫入公開程式碼。兩部機填相同資料即可自動雙向同步。</p>
+        </div>
+        <button id="syncModalClose" class="modal-close-btn" type="button" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="sbUrl"><span>Supabase Project URL</span></label>
+            <input id="sbUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="sbKey"><span>Supabase Anon Public Key</span></label>
+            <input id="sbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="sbSyncKey"><span>私人同步密碼 (Sync Key，最少 8 字)</span></label>
+            <input id="sbSyncKey" type="text" placeholder="例如 my-hk-pulse-9xK7m2" autocomplete="off">
+          </div>
+
+          <div id="syncStatusBox" class="thesis-box" style="margin-top:4px; font-size:12px;">
+            狀態：尚未連線。請先於 Supabase SQL Editor 執行 <code>supabase_schema.sql</code>。
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+            <button id="sbSavePullBtn" class="btn-primary" type="button" style="flex:1;">儲存並從雲端拉取</button>
+            <button id="sbPushBtn" class="chip active" type="button" style="height:38px; padding:0 14px;">立即上傳雲端</button>
+          </div>
+
+          <div style="border-top:1px solid var(--color-border); padding-top:10px; margin-top:4px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+            <span style="font-size:11.5px; color:var(--color-muted-foreground);">離線備份還原：</span>
+            <div style="display:flex; gap:6px;">
+              <button id="backupExportBtn" class="chip" type="button" style="height:30px; font-size:11.5px;">匯出完整備份</button>
+              <button id="backupImportBtn" class="chip" type="button" style="height:30px; font-size:11.5px;">匯入還原</button>
+              <input id="backupImportFile" type="file" accept="application/json,.json" hidden>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 若已執行 fetch_yahoo.py / backtest_yahoo.py，會自動載入真實 Yahoo Finance 數據；未執行則安全回退至 Demo 數據 -->
+  <script src="data/latest_signals.js"></script>
+  <script src="data/backtest_results.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
