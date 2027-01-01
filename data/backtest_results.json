@@ -1,6 +1,6 @@
 {
   "source": "Yahoo Finance (1Y Real Historical Backtest)",
-  "updatedAt": "2027-01-01 00:42 HKT",
+  "updatedAt": "2027-01-02 00:54 HKT",
   "months": [
     "1月",
     "2月",
@@ -27,7 +27,7 @@
     89.87,
     85.06,
     83.62,
-    82.97
+    83.15
   ],
   "strategies": [
     {
@@ -85,11 +85,11 @@
       "name": "免印花稅 ETF 動能 + 移動止蝕",
       "tag": "低摩擦省成本",
       "desc": "僅操作 3033.HK、2800.HK、2828.HK，豁免雙邊 0.20% 香港股票印花稅，對 HK$2,000 細本金最友好。",
-      "trades": 21,
-      "winRate": "33.3%",
-      "netReturn": "-5.4%",
+      "trades": 22,
+      "winRate": "36.4%",
+      "netReturn": "-5.1%",
       "maxDD": "-6.4%",
-      "profitFactor": "0.44",
+      "profitFactor": "0.48",
       "curve": [
         100.0,
         99.18,
@@ -102,7 +102,7 @@
         94.28,
         93.57,
         94.16,
-        94.59
+        94.91
       ]
     }
   ]
